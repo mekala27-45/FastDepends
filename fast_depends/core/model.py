@@ -136,6 +136,11 @@ class CallModel:
                 kw[arg] = v
 
         if self.kwargs_name in self.alias_arguments:
+            # As in a plain call, a parameter passed by name binds to that
+            # parameter. Only the remaining keywords go to **kwargs.
+            for arg in self.positional_args:
+                if (v := kwargs.pop(arg, Parameter.empty)) is not Parameter.empty:
+                    kw[arg] = v
             kw[self.kwargs_name] = kwargs
         else:
             kw.update(kwargs)

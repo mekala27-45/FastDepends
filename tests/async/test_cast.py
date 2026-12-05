@@ -142,6 +142,23 @@ async def test_args_kwargs_5() -> None:
     ) == await simple_func(1.0, 2.0, 3, b=3.0, key=1.0)
 
 
+@pytest.mark.anyio
+async def test_args_kwargs_named_parameters() -> None:
+    @inject
+    async def simple_func(
+        a: int,
+        b: int = 0,
+        **kwargs: dict[str, int],
+    ):
+        return a, b, kwargs
+
+    assert (1, 0, {"key": 1}) == await simple_func(a=1.0, key=1.0)
+    assert (1, 2, {"key": 1}) == await simple_func(1.0, b=2.0, key=1.0)
+
+    with pytest.raises(ValidationError):
+        await simple_func(1, b="not a number")
+
+
 @serializer
 @pytest.mark.anyio
 class TestSerialization:

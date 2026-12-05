@@ -130,6 +130,22 @@ def test_args_kwargs_5():
     ) == simple_func(1.0, 2.0, 3, b=3.0, key=1.0)
 
 
+def test_args_kwargs_named_parameters():
+    @inject
+    def simple_func(
+        a: int,
+        b: int = 0,
+        **kwargs: dict[str, int],
+    ):
+        return a, b, kwargs
+
+    assert (1, 0, {"key": 1}) == simple_func(a=1.0, key=1.0)
+    assert (1, 2, {"key": 1}) == simple_func(1.0, b=2.0, key=1.0)
+
+    with pytest.raises(ValidationError):
+        simple_func(1, b="not a number")
+
+
 @serializer
 class TestSerializer:
     def test_no_cast_result(self):
